@@ -95,35 +95,6 @@ Choose the appropriate package for your operating system.
 
 ---
 
-## 🛠️ Run from Source
-
-Create and activate a virtual environment:
-
-```powershell
-py -m venv .venv
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```powershell
-py -m pip install -r requirements.txt
-```
-
-Start the application:
-
-```powershell
-py main.py
-```
-
-Alternatively, use:
-
-```powershell
-run.bat
-```
-
----
-
 ## 🧪 Run Tests
 
 ```powershell
