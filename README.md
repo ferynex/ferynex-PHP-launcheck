@@ -1,83 +1,263 @@
 # FeryNex PHP LaunchCheck
 
-A Windows desktop diagnostic tool for PHP projects. It checks the local PHP CLI, PHP extensions required by `composer.json`, Composer project files, common entry points, `.env` key-name consistency, framework signatures and PHP syntax without executing project scripts.
+**Analyze your PHP project before you launch it.**
 
-## Current implementation
+FeryNex PHP LaunchCheck is a desktop diagnostic tool designed to help developers inspect PHP projects, identify common issues, and evaluate project readiness before deployment.
 
-- Local PHP executable discovery (PATH, XAMPP, Laragon, or manual selection).
-- PHP version and extension discovery.
-- `composer.json` JSON validation, `composer.lock` and `vendor/autoload.php` checks.
-- Required `ext-*` checks from Composer metadata.
-- Basic Laravel, Symfony and WordPress signature detection.
-- Conventional entry point checks.
-- `.env.example` vs `.env` key-name comparison. Values are not logged or sent.
-- PHP syntax lint using `php -n -l`; project PHP files are not executed.
-- Local JSON, TXT and HTML report export.
-- Optional publication of an allow-listed summary to a LaunchCheck API.
-- Public FastAPI server implementation in `server/app.py`.
+It combines PHP environment detection, Composer validation, framework recognition, syntax checking, and static code analysis in one desktop application.
 
-The health score is a simple heuristic (15 points per FAIL and 5 per WARN). It is not a guarantee that an application is secure or will run correctly.
+---
 
-## Requirements
+## ✨ Features
 
-- Windows 10/11 x64
+### PHP Environment
+- Automatically detect PHP CLI from PATH.
+- Discover PHP installations from XAMPP and Laragon.
+- Manually select a PHP executable.
+- Inspect PHP version and installed extensions.
+- Check required PHP extensions against Composer metadata.
+
+### Project Diagnostics
+- Validate `composer.json`.
+- Check `composer.lock` and `vendor/autoload.php`.
+- Detect common Laravel, Symfony, and WordPress project structures.
+- Inspect conventional application entry points.
+- Compare `.env.example` and `.env` key names.
+- Identify missing or inconsistent project configuration.
+
+### Static Code Analysis
+- PHP syntax validation using PHP CLI.
+- AST-based PHP code inspection using PHP-Parser.
+- Detect selected potentially dangerous code patterns.
+- Inspect function and class declarations.
+- Identify function calls and include statements.
+- Report selected structural and compatibility issues.
+
+**Safety:** PHP project scripts are not executed during analysis. Syntax checks use PHP's lint mode.
+
+### Reports
+- Export diagnostic reports as JSON.
+- Export readable TXT reports.
+- Generate HTML reports.
+- Review findings and recommendations.
+
+### Optional Online Reports
+- Optionally publish a sanitized diagnostic summary.
+- Requires user confirmation.
+- Public reports can be viewed by anyone who has the report link.
+
+---
+
+## 📊 Health Score
+
+LaunchCheck calculates a heuristic health score based on diagnostic findings.
+
+Scoring rules:
+
+| Finding | Score Deduction |
+|---|---:|
+| FAIL | 15 points |
+| WARN | 5 points |
+| PASS | 0 points |
+
+The score is intended as a quick diagnostic indicator.
+
+**Important:** A high score does not guarantee application security, compatibility, or successful deployment.
+
+---
+
+## 💻 System Requirements
+
+### Prebuilt Applications
+- Windows 10/11 (64-bit)
+- Linux (64-bit)
+
+PHP CLI is required for PHP-specific diagnostic checks.
+
+### Running from Source
 - Python 3.10+
-- PHP CLI for PHP checks
+- PHP CLI
+- Project dependencies
 
-## Run from source
+---
+
+## 🚀 Installation
+
+Download the latest release from the GitHub Releases section.
+
+Available distributions:
+
+- Windows Installer (`.exe`)
+- Linux Debian Package (`.deb`)
+- Linux AppImage (`.AppImage`)
+
+Choose the appropriate package for your operating system.
+
+---
+
+## 🛠️ Run from Source
+
+Create and activate a virtual environment:
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\activate
+```
+
+Install dependencies:
+
+```powershell
 py -m pip install -r requirements.txt
+```
+
+Start the application:
+
+```powershell
 py main.py
 ```
 
-Or run `run.bat`.
+Alternatively, use:
 
-## Run tests
+```powershell
+run.bat
+```
+
+---
+
+## 🧪 Run Tests
 
 ```powershell
 py -m unittest discover -s tests -v
 ```
 
-## Build Windows executable
+---
+
+## 📦 Build from Source
+
+Install PyInstaller:
 
 ```powershell
 py -m pip install pyinstaller
-py -m PyInstaller --noconfirm --clean --windowed --name FeryNexPHPLaunchCheck --collect-all PySide6 main.py
 ```
 
-Then compile `installer/launchcheck.iss` with Inno Setup. The installer script expects PyInstaller output in `dist/FeryNexPHPLaunchCheck/`.
+Build the Windows application:
 
-## Start the public API locally
+```powershell
+py -m PyInstaller --noconfirm --clean --windowed --onedir --name FeryNexPHPLaunchCheck --collect-all PySide6 --add-data "vendor;vendor" --icon icon.png main.py
+```
+
+The application is generated inside:
+
+```text
+dist/FeryNexPHPLaunchCheck/
+```
+
+The `vendor` directory containing PHP-Parser must also be included in the packaged application.
+
+For Linux builds, use the Linux-specific PyInstaller build configuration.
+
+---
+
+## 🌐 Online API
+
+LaunchCheck includes a FastAPI server implementation.
+
+### Run Locally
+
+Install server dependencies:
 
 ```powershell
 py -m pip install -r requirements-server.txt
+```
+
+Start the API:
+
+```powershell
 py -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 ```
 
-Health endpoint: `http://127.0.0.1:8000/health`
+Health endpoint:
 
-For local testing, set the desktop app API URL to `http://127.0.0.1:8000`.
+```text
+http://127.0.0.1:8000/health
+```
 
-## Deploying publicly
+For local testing, configure the desktop application's API address to:
 
-Deploy the FastAPI app behind HTTPS on a VPS or managed hosting that supports Python ASGI apps. Configure persistent storage for `LAUNCHCHECK_DB_PATH`. Use a reverse proxy (for example, Caddy or Nginx) with TLS and set the desktop API URL to your actual domain, such as `https://launchcheck.ferynex.com`.
+```text
+http://127.0.0.1:8000
+```
 
-The domain in the desktop app is only a suggested address. It will not work until DNS, hosting, HTTPS and the API deployment have been configured.
+### Public Deployment
 
-The included server has a basic in-memory per-IP rate limit. For a real public service, add persistent rate limiting, monitoring, backups, abuse reporting, retention/deletion policy and operational security before announcing it publicly.
+A public deployment requires:
 
-## Public report privacy
+- A VPS or compatible ASGI hosting provider.
+- HTTPS configuration.
+- Persistent database storage.
+- Reverse proxy configuration.
+- Persistent rate limiting.
+- Monitoring and backups.
+- Abuse reporting and data retention policies.
 
-Publishing is opt-in and requires a confirmation dialog. The client sends only a sanitized summary: project label (generic by default), PHP version, aggregate counts and category totals. It does **not** send source code, absolute paths, filenames, detailed errors, `.env` values or local project paths. Public reports are visible to anyone who has the link.
+The suggested API domain is not automatically configured or hosted.
 
-## Important limitations
+---
 
-- This is an early 1.0 foundation, not a complete PHP compatibility or security scanner.
-- Database connectivity is not tested yet. The tool does not read database passwords from project files.
-- Framework recognition uses simple signatures and may not identify customized or less common installations.
-- Composer dependencies are not installed or updated by LaunchCheck.
-- PHP files are linted, not executed. This avoids running untrusted project code.
-- The scan intentionally excludes common dependency/cache directories such as `vendor`, `node_modules`, `.git` and `storage`.
+## 🔒 Privacy & Security
+
+LaunchCheck is designed to inspect PHP projects without executing their application code.
+
+When publishing an online report:
+
+- Publication is optional.
+- User confirmation is required.
+- Only an allow-listed diagnostic summary is transmitted.
+- Source code is not uploaded.
+- Absolute project paths are not transmitted.
+- Filenames and detailed error messages are not transmitted.
+- `.env` values are not transmitted.
+
+Public reports are accessible to anyone who has their link.
+
+---
+
+## ⚠️ Limitations
+
+LaunchCheck is an early-stage diagnostic tool, not a complete PHP security scanner.
+
+Current limitations include:
+
+- Database connectivity is not tested.
+- Framework detection relies on recognizable project signatures.
+- Composer dependencies are not installed or updated.
+- PHP syntax validation does not guarantee runtime correctness.
+- Static code analysis cannot detect every vulnerability.
+- The health score is heuristic and should not be treated as a security rating.
+- Common dependency and cache directories, including `vendor`, `node_modules`, `.git`, and `storage`, are excluded from project scanning.
+
+---
+
+## 🗺️ Project Status
+
+| Version | Status |
+|---|---|
+| v1.0.0 | Released |
+| v1.1.0 | Released |
+| v1.2.0 | Planned |
+
+Development is ongoing. Features and diagnostic capabilities may change between releases.
+
+---
+
+## 👨‍💻 Developer
+
+**FeryNex**
+
+Created and maintained by FeryNex.
+
+---
+
+## 📄 License
+
+See the repository's LICENSE file for licensing information.
