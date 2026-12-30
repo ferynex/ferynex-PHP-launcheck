@@ -95,57 +95,9 @@ Choose the appropriate package for your operating system.
 
 ---
 
-## 🧪 Run Tests
-
-```powershell
-py -m unittest discover -s tests -v
-```
-
----
-
-## 📦 Build from Source
-
-Install PyInstaller:
-
-```powershell
-py -m pip install pyinstaller
-```
-
-Build the Windows application:
-
-```powershell
-py -m PyInstaller --noconfirm --clean --windowed --onedir --name FeryNexPHPLaunchCheck --collect-all PySide6 --add-data "vendor;vendor" --icon icon.png main.py
-```
-
-The application is generated inside:
-
-```text
-dist/FeryNexPHPLaunchCheck/
-```
-
-The `vendor` directory containing PHP-Parser must also be included in the packaged application.
-
-For Linux builds, use the Linux-specific PyInstaller build configuration.
-
----
-
 ## 🌐 Online API
 
 LaunchCheck includes a FastAPI server implementation.
-
-### Run Locally
-
-Install server dependencies:
-
-```powershell
-py -m pip install -r requirements-server.txt
-```
-
-Start the API:
-
-```powershell
-py -m uvicorn server.app:app --host 127.0.0.1 --port 8000
-```
 
 Health endpoint:
 
