@@ -161,18 +161,6 @@ Current limitations include:
 
 ---
 
-## 🗺️ Project Status
-
-| Version | Status |
-|---|---|
-| v1.0.0 | Released |
-| v1.1.0 | Released |
-| v1.2.0 | Planned |
-
-Development is ongoing. Features and diagnostic capabilities may change between releases.
-
----
-
 ## 👨‍💻 Developer
 
 **FeryNex**
